@@ -10,6 +10,7 @@ Shared [devenv](https://devenv.sh) environments, project templates and packages.
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries on `LD_LIBRARY_PATH`, pkg-config |
 | `envs/tauri` | cargo-tauri and the GTK and WebKitGTK build libraries |
 | `envs/python-cuda` | Python with uv, NVIDIA driver libraries from `/run/opengl-driver` |
+| `envs/quint` | Quint from `pkgs/quint`, with its Rust evaluator, Apalache, TLC and a Java runtime |
 
 Import them in a project's `devenv.yaml`. `envs/rust` needs the `rust-overlay` input:
 
@@ -32,7 +33,7 @@ To try local changes, override the input: `devenv -o dev path:<checkout> shell`.
 
 ## Packages
 
-Packages missing from nixpkgs live in `pkgs/<name>/package.nix`. Environments use them with the project's `pkgs`; the flake exposes them as `packages`:
+Packages missing from nixpkgs, or outdated there, live in `pkgs/<name>/package.nix`. Environments use them with the project's `pkgs`; the flake exposes them as `packages`:
 
 ```sh
 nix build github:hatimthayyil/dev#<package>
@@ -41,6 +42,11 @@ nix build github:hatimthayyil/dev#<package>
 | Package | Contents |
 |---|---|
 | `cargo-crap` | CRAP scores for Rust functions from LCOV coverage, with duplicate triage |
+| `quint` | Quint 0.35.0 CLI, Rust evaluator 0.8.0 and Apalache 0.62.4 |
+
+`quint` is here because nixpkgs has 0.33.1; remove it once nixpkgs has 0.35.0 ([NixOS/nixpkgs#592314](https://github.com/NixOS/nixpkgs/pull/592314)). The Veil backend (`quint verify --backend veil`) does not work: it writes to `QUINT_HOME`, which is in the Nix store.
+
+Quint Connect needs no package. Add `quint-connect` to a Rust project's `[dev-dependencies]` and import `envs/quint`; its tests run `quint` from `PATH`.
 
 ## Templates
 
