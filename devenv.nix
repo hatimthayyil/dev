@@ -1,6 +1,26 @@
 { pkgs, ... }:
 {
-  packages = [ pkgs.git ];
+  packages = [
+    pkgs.git
+    pkgs.nix-update
+  ];
+
+  scripts.update = {
+    description = "Update every package in pkgs/ to its latest release";
+    exec = ''
+      set -euo pipefail
+      cd "$(git rev-parse --show-toplevel)"
+      for dir in pkgs/*/; do
+        name=$(basename "$dir")
+        echo "== $name"
+        if [ -x "$dir/update.sh" ]; then
+          "$dir/update.sh"
+        else
+          nix-update "$name"
+        fi
+      done
+    '';
+  };
 
   scripts.check = {
     description = "Build every environment in a scratch project";
