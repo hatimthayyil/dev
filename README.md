@@ -42,9 +42,11 @@ nix build github:hatimthayyil/dev#<package>
 | Package | Contents |
 |---|---|
 | `cargo-crap` | CRAP scores for Rust functions from LCOV coverage, with duplicate triage |
-| `quint` | Quint 0.35.0 CLI, Rust evaluator 0.8.0 and Apalache 0.62.4 |
+| `quint` | Quint CLI with its Rust evaluator and Apalache |
 
-`quint` is here because nixpkgs has 0.33.1; remove it once nixpkgs has 0.35.0 ([NixOS/nixpkgs#592314](https://github.com/NixOS/nixpkgs/pull/592314)). The Veil backend (`quint verify --backend veil`) does not work: it writes to `QUINT_HOME`, which is in the Nix store.
+`devenv shell -- update` brings every package to its latest release: [nix-update](https://github.com/Mic92/nix-update) rewrites the versions and hashes in place. A package that needs more steps has an `update.sh` beside its `package.nix`. `default.nix` exposes the packages to nix-update, on the nixpkgs that `flake.lock` pins. Build the changed packages before committing.
+
+`quint` is here because nixpkgs lags upstream (0.33.1 against 0.35.0 when it was added, [NixOS/nixpkgs#592314](https://github.com/NixOS/nixpkgs/pull/592314)); remove it once nixpkgs keeps up. The Veil backend (`quint verify --backend veil`) does not work: it writes to `QUINT_HOME`, which is in the Nix store.
 
 Quint Connect needs no package. Add `quint-connect` to a Rust project's `[dev-dependencies]` and import `envs/quint`; its tests run `quint` from `PATH`.
 
