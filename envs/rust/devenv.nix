@@ -1,9 +1,19 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  cargo-crap = pkgs.callPackage ../../pkgs/cargo-crap/package.nix { };
+in
 {
-  languages.rust.enable = true;
+  languages.rust = {
+    enable = true;
+    channel = lib.mkDefault "stable";
+    components = lib.mkOptionDefault [ "llvm-tools-preview" ];
+  };
 
   packages = [
     pkgs.bacon
+    cargo-crap
+    pkgs.cargo-llvm-cov
+    pkgs.cargo-mutants
     pkgs.cargo-nextest
     pkgs.cargo-workspaces
     pkgs.watchexec

@@ -10,7 +10,7 @@
       for set in "$root"/envs/*/devenv.nix; do
         name=$(basename "$(dirname "$set")")
         project=$(mktemp -d)
-        printf 'inputs:\n  nixpkgs:\n    url: github:cachix/devenv-nixpkgs/rolling\n  dev:\n    url: path:%s\n    flake: false\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
+        printf 'inputs:\n  nixpkgs:\n    url: github:cachix/devenv-nixpkgs/rolling\n  dev:\n    url: path:%s\n    flake: false\n  rust-overlay:\n    url: github:oxalica/rust-overlay\n    inputs:\n      nixpkgs:\n        follows: nixpkgs\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
         echo '{ }' > "$project/devenv.nix"
         echo "== $name"
         (cd "$project" && devenv --no-tui build shell >/dev/null)
