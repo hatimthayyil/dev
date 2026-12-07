@@ -1,29 +1,46 @@
 # dev
 
-Shared [devenv](https://devenv.sh) environments and project templates.
+Shared [devenv](https://devenv.sh) environments, project templates and packages.
 
 ## Environments
 
 | Environment | Provides |
 |---|---|
-| `envs/rust` | Rust toolchain, bacon, cargo-nextest, cargo-workspaces, watchexec |
+| `envs/rust` | Stable Rust from rust-overlay with llvm-tools, bacon, cargo-crap, cargo-llvm-cov, cargo-mutants, cargo-nextest, cargo-workspaces, watchexec |
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries on `LD_LIBRARY_PATH`, pkg-config |
 | `envs/tauri` | cargo-tauri and the GTK and WebKitGTK build libraries |
 | `envs/python-cuda` | Python with uv, NVIDIA driver libraries from `/run/opengl-driver` |
 
-Import them in a project's `devenv.yaml`:
+Import them in a project's `devenv.yaml`. `envs/rust` needs the `rust-overlay` input:
 
 ```yaml
 inputs:
   dev:
     url: github:hatimthayyil/dev
     flake: false
+  rust-overlay:
+    url: github:oxalica/rust-overlay
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
 imports:
   - dev/envs/rust
   - dev/envs/rust-gui
 ```
 
 To try local changes, override the input: `devenv -o dev path:<checkout> shell`.
+
+## Packages
+
+Packages missing from nixpkgs live in `pkgs/<name>/package.nix`. Environments use them with the project's `pkgs`; the flake exposes them as `packages`:
+
+```sh
+nix build github:hatimthayyil/dev#<package>
+```
+
+| Package | Contents |
+|---|---|
+| `cargo-crap` | CRAP scores for Rust functions from LCOV coverage, with duplicate triage |
 
 ## Templates
 
