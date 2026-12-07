@@ -1,4 +1,5 @@
-# Adapted from nixpkgs' pkgs/by-name/qu/quint/package.nix (MIT), raised to Quint 0.35.0. Delete once nixpkgs has that version.
+# Adapted from nixpkgs' pkgs/by-name/qu/quint/package.nix (MIT), which lags upstream. Delete once nixpkgs keeps up.
+# update.sh in this directory bumps the versions and hashes below.
 {
   lib,
   stdenv,
