@@ -39,7 +39,7 @@
         printf 'inputs:\n  dev:\n    url: git+file://%s\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
         echo '{ }' > "$project/devenv.nix"
         echo "== $name"
-        (cd "$project" && devenv --no-tui build shell >/dev/null) || failed+=("$name")
+        (cd "$project" && devenv --no-tui build shell) || failed+=("$name")
         rm -rf "$project"
       done
       if [ "''${#failed[@]}" -gt 0 ]; then
