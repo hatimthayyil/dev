@@ -1,0 +1,235 @@
+Veil from a read-only package
+
+Three additions, none of which changes anything when its variable is unset:
+- QUINT_VEIL_HOME is the folder that the Veil backend writes to, separate from QUINT_HOME.
+- QUINT_VEIL_PREBUILT is a workspace that comes built. The first run copies it instead of building one.
+- With QUINT_VEIL_PREBUILT, the `lake` on PATH counts as a found toolchain, as an elan does.
+
+diff --git a/src/config.ts b/src/config.ts
+index 0d531f0..91e3425 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -45,9 +45,11 @@ export function rustEvaluatorDir(version: string): string {
+ 
+ /**
+  * Get the path to the directory holding what the Veil backend installs: the Lean
+- * toolchain manager and the Lake workspace with Veil and the Quint library.
++ * toolchain manager and the Lake workspace with Veil and the Quint library. The
++ * QUINT_VEIL_HOME environment variable overrides it, for a Quint configuration
++ * directory that is read-only.
+  * @returns {string} The path to the Veil directory.
+  */
+ export function veilDir(): string {
+-  return path.join(quintConfigDir(), 'veil')
++  return process.env.QUINT_VEIL_HOME || path.join(quintConfigDir(), 'veil')
+ }
+diff --git a/src/veil.ts b/src/veil.ts
+index 3b19932..1d3c240 100644
+--- a/src/veil.ts
++++ b/src/veil.ts
+@@ -13,7 +13,8 @@
+  * the first run downloads elan into Quint's configuration directory. The first run
+  * builds a Lake workspace there from the Lean sources the package ships: Lake fetches
+  * the Lean toolchain, Veil and Veil's dependencies, and compiles them. Later runs
+- * reuse both. Each check writes
++ * reuse both. With `QUINT_VEIL_PREBUILT`, the first run copies a built workspace instead.
++ * Each check writes
+  * a Lean file that loads the spec with `quint_module`, and either has Veil compile its
+  * model checker into a native binary, and runs the binary, or has Veil's SMT backend
+  * check its inductive invariant, search for one with `#updr`, or answer bounded queries
+@@ -197,16 +198,27 @@ export function workspaceDir(sources: string): string {
+   return path.join(veilDir(), `workspace-${digest(readSources(sources, DEPENDENCY_FILES))}`)
+ }
+ 
++/**
++ * Where `QUINT_VEIL_PREBUILT` points: a workspace built from these Lean sources, which `ensureVeil` copies into
++ * place instead of building one, for a package of `quint` that ships Veil built. Such a package has the `lake`
++ * that built the workspace on PATH.
++ */
++function prebuiltWorkspace(): string | undefined {
++  return process.env.QUINT_VEIL_PREBUILT || undefined
++}
++
+ /** The elan that runs Lake: one already on PATH, or the one Quint installs in its configuration directory. */
+ export type Elan = { readonly kind: 'onPath' } | { readonly kind: 'quint'; readonly home: string }
+ 
+ /**
+  * The elan in a directory of `searchPath`, else the one Quint installs. An elan on
+  * PATH is preferred because on NixOS only nixpkgs' elan patches the toolchains it
+- * installs to run there; the release Quint downloads does not.
++ * installs to run there; the release Quint downloads does not. A workspace that comes
++ * built needs only the `lake` that built it.
+  */
+ export function findElan(searchPath: string): Elan {
+-  return onPath(searchPath, 'elan') ? { kind: 'onPath' } : { kind: 'quint', home: path.join(veilDir(), 'elan') }
++  const found = onPath(searchPath, 'elan') || (prebuiltWorkspace() !== undefined && onPath(searchPath, 'lake'))
++  return found ? { kind: 'onPath' } : { kind: 'quint', home: path.join(veilDir(), 'elan') }
+ }
+ 
+ /** Whether a directory of `searchPath` holds the program `name`. */
+@@ -336,13 +348,50 @@ function setupOwnerExited(lockFile: string): boolean {
+   }
+ }
+ 
++/**
++ * Copy the built workspace `prebuilt` to `dir`, in place of one built from other sources.
++ *
++ * @returns `dir`, or why the workspace could not be copied
++ */
++async function installPrebuilt(prebuilt: string, dir: string, library: string): Promise<Either<string, string>> {
++  const built = builtMarker(prebuilt)
++  if (!fs.existsSync(built) || fs.readFileSync(built, 'utf8') !== library) {
++    return left(`QUINT_VEIL_PREBUILT is ${prebuilt}, which is not a workspace built from ${leanSourcesDir()}`)
++  }
++  console.log(`Copying the built Veil workspace to ${dir}...`)
++  try {
++    fs.rmSync(dir, { recursive: true, force: true })
++    return await installAtomically(dir, async tmpDir => {
++      const copy = path.join(tmpDir, path.basename(dir))
++      copyWritable(prebuilt, copy)
++      return right(copy)
++    })
++  } catch (error) {
++    return left(`copying ${prebuilt} to ${dir} failed: ${error}`)
++  }
++}
++
++/** Copy a file, or a folder with all it holds, into one that its owner can write to. */
++function copyWritable(from: string, to: string): void {
++  const stat = fs.statSync(from)
++  if (stat.isDirectory()) {
++    fs.mkdirSync(to)
++    for (const name of fs.readdirSync(from)) {
++      copyWritable(path.join(from, name), path.join(to, name))
++    }
++  } else {
++    fs.copyFileSync(from, to, fs.constants.COPYFILE_FICLONE)
++    fs.chmodSync(to, stat.mode | 0o200)
++  }
++}
++
+ /** Every file the workspace is built from: what pins its dependencies, and the Quint library. */
+ function buildFiles(sources: string): string[] {
+   return [...DEPENDENCY_FILES, ...librarySources(sources)]
+ }
+ 
+ /**
+- * Install elan and build the workspace, unless an earlier run did.
++ * Install elan and build the workspace, or copy one that comes built, unless an earlier run did.
+  *
+  * @returns the workspace, or why it could not be set up
+  */
+@@ -372,6 +421,11 @@ export async function ensureVeil(verbosityLevel: number): Promise<Either<string,
+       return right({ dir, env, library })
+     }
+ 
++    const prebuilt = prebuiltWorkspace()
++    if (prebuilt !== undefined) {
++      return (await installPrebuilt(prebuilt, dir, library)).map(() => ({ dir, env, library }))
++    }
++
+     const built = builtMarker(dir)
+     const firstBuild = !fs.existsSync(built)
+     if (firstBuild) {
+diff --git a/test/veilPrebuilt.test.ts b/test/veilPrebuilt.test.ts
+new file mode 100644
+index 0000000..298c9b7
+--- /dev/null
++++ b/test/veilPrebuilt.test.ts
+@@ -0,0 +1,96 @@
++import { describe, it } from 'mocha'
++import { assert } from 'chai'
++import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs'
++import { tmpdir } from 'os'
++import { basename, join } from 'path'
++import { ensureVeil, findElan, leanSourcesDir, veilStatus, workspaceDir } from '../src/veil'
++
++describe('a Veil workspace that comes built', () => {
++  const names = ['PATH', 'QUINT_HOME', 'QUINT_LEAN_DIR', 'QUINT_VEIL_HOME', 'QUINT_VEIL_PREBUILT'] as const
++  const saved = names.map(name => [name, process.env[name]] as const)
++  let home: string
++  let bin: string
++  let prebuilt: string
++
++  beforeEach(() => {
++    home = mkdtempSync(join(tmpdir(), 'quint-veil-prebuilt-'))
++    bin = join(home, 'bin')
++    prebuilt = join(home, 'prebuilt')
++    mkdirSync(bin)
++    // A `lake` that fails, since nothing is to be built.
++    writeFileSync(join(bin, 'lake'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
++    cpSync(leanSourcesDir(), prebuilt, { recursive: true, filter: src => !src.includes('.lake') })
++    process.env.PATH = bin
++    process.env.QUINT_HOME = join(home, 'read-only')
++    process.env.QUINT_VEIL_HOME = join(home, 'veil')
++    process.env.QUINT_LEAN_DIR = prebuilt
++    process.env.QUINT_VEIL_PREBUILT = prebuilt
++    markBuilt()
++  })
++
++  afterEach(() => {
++    rmSync(home, { recursive: true, force: true })
++    for (const [name, value] of saved) {
++      if (value === undefined) {
++        delete process.env[name]
++      } else {
++        process.env[name] = value
++      }
++    }
++  })
++
++  it('is copied to QUINT_VEIL_HOME, writable, without building anything', async function () {
++    if (process.platform === 'win32') {
++      this.skip()
++    }
++    const workspace = await ensureVeil(0)
++
++    if (workspace.isLeft()) {
++      assert.fail(workspace.value)
++    }
++    assert.equal(workspace.value.dir, join(home, 'veil', basename(workspaceDir(prebuilt))))
++    assert.notEqual(statSync(join(workspace.value.dir, 'lakefile.lean')).mode & 0o200, 0)
++    assert.isTrue(veilStatus().unwrap().ready)
++    assert.isFalse(existsSync(join(home, 'read-only')))
++  })
++
++  it('replaces a workspace built from another Quint library', async function () {
++    if (process.platform === 'win32') {
++      this.skip()
++    }
++    const old = workspaceDir(prebuilt)
++    mkdirSync(old, { recursive: true })
++    writeFileSync(join(old, '.quint-built'), 'another library')
++    writeFileSync(join(old, 'old'), '')
++
++    const workspace = await ensureVeil(0)
++
++    assert.isTrue(workspace.isRight(), `${workspace.value}`)
++    assert.isFalse(existsSync(join(old, 'old')))
++    assert.equal(readFileSync(join(old, '.quint-built'), 'utf8'), veilStatus().unwrap().library)
++  })
++
++  it('is refused when it was built from other sources', async function () {
++    if (process.platform === 'win32') {
++      this.skip()
++    }
++    writeFileSync(join(prebuilt, '.quint-built'), 'another library')
++
++    const workspace = await ensureVeil(0)
++
++    assert.isTrue(workspace.isLeft())
++    assert.include(workspace.isLeft() ? workspace.value : '', 'is not a workspace built from')
++    assert.isFalse(veilStatus().unwrap().ready)
++  })
++
++  it('runs under the lake on PATH, which does not count without it', () => {
++    assert.equal(findElan(bin).kind, 'onPath')
++    delete process.env.QUINT_VEIL_PREBUILT
++    assert.equal(findElan(bin).kind, 'quint')
++  })
++
++  /** Mark `prebuilt` as built from its sources. */
++  function markBuilt() {
++    writeFileSync(join(prebuilt, '.quint-built'), veilStatus().unwrap().library)
++  }
++})
