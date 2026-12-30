@@ -11,6 +11,7 @@ Shared [devenv](https://devenv.sh) environments, project templates and packages.
 | `envs/tauri` | cargo-tauri and the GTK and WebKitGTK build libraries |
 | `envs/python-cuda` | Python with uv, NVIDIA driver libraries from `/run/opengl-driver` |
 | `envs/quint` | Quint from `pkgs/quint`, with its Rust evaluator, Apalache, TLC and a Java runtime |
+| `envs/kache` | [kache](https://github.com/kunobi-ninja/kache) as the Rust compiler wrapper: a crate compiled in one project or checkout is not compiled again in the next |
 
 Import them in a project's `devenv.yaml`. `envs/rust` needs the `rust-overlay` input:
 
@@ -28,6 +29,8 @@ imports:
   - dev/envs/rust
   - dev/envs/rust-gui
 ```
+
+`envs/kache` keeps kache's default settings. A machine sets where the cache is and its size in `~/.config/kache/config.toml` (`cache.local_store`, `cache.local_max_size`), since one daemon serves every project. A project sets what is its own as `KACHE_*` variables in `env`; the names are in [kache's configuration](https://ninja.kunobi.com/docs/kache/getting-started/configuration).
 
 To try local changes, override the input: `devenv -o dev path:<checkout> shell`.
 
