@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
 inputs:
+  dev:
+    url: github:hatimthayyil/dev
   nixpkgs:
-    url: github:cachix/devenv-nixpkgs/rolling
+    follows: dev/nixpkgs
 
 # If you're using non-OSS software, you can set allowUnfree to true.
 # allowUnfree: true

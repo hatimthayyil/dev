@@ -3,6 +3,10 @@ let
   cargo-crap = pkgs.callPackage ../../pkgs/cargo-crap/package.nix { };
 in
 {
+  imports = [ ../nixpkgs.nix ];
+
+  dev.inputs = [ "rust-overlay" ];
+
   languages.rust = {
     enable = true;
     channel = lib.mkDefault "stable";
