@@ -45,7 +45,6 @@ nix build github:hatimthayyil/dev#<package>
 | Package | Contents |
 |---|---|
 | `cargo-crap` | CRAP scores for Rust functions from LCOV coverage, with duplicate triage |
-| `kache` | Compiler cache for Rust, C and C++ builds, from the release's binaries |
 | `quint` | Quint CLI with its Rust evaluator and Apalache |
 
 `devenv shell -- update` brings every package to its latest release: [nix-update](https://github.com/Mic92/nix-update) rewrites the versions and hashes in place. A package that needs more steps has an `update.sh` beside its `package.nix`. `default.nix` exposes the packages to nix-update, on the nixpkgs that `flake.lock` pins. Build the changed packages before committing.
