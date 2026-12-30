@@ -1,5 +1,6 @@
 inputs:
-  # This repository's flake, for the nixpkgs in flake.lock.
+  # This repository's flake, for the nixpkgs in flake.lock. devenv reads `path:.` in place; an absolute
+  # path it copies to the Nix store, with the files git ignores.
   dev:
     url: path:.
   nixpkgs:

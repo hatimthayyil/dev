@@ -11,4 +11,5 @@ Layout and usage are in `README.md`.
 - Templates import environments. One without an environment sets `nixpkgs` to follow `dev/nixpkgs`.
 - Add each new environment, template or package to `README.md`, and each new template to `flake.nix`.
 - `update` must bring the inputs and each package in `pkgs/` up to date; add an `update.sh` beside `package.nix` when plain `nix-update <name>` is not enough.
-- Test a template in a scratch copy: `git init`, then `devenv -o dev path:<checkout> shell`.
+- Test a template in a scratch copy: `git init`, then `devenv -o dev git+file://<checkout> shell`.
+- Name a checkout as `git+file://<checkout>`, or `.#<package>` from inside it. `path:<checkout>` copies the whole folder to the Nix store, which every user of the machine can read, with `.git` and the files git ignores.

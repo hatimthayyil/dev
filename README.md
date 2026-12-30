@@ -28,7 +28,7 @@ The project then uses the nixpkgs and rust-overlay in this repository's `flake.l
 
 `envs/kache` keeps kache's default settings. A machine sets where the cache is and its size in `~/.config/kache/config.toml` (`cache.local_store`, `cache.local_max_size`), since one daemon serves every project. A project sets what is its own as `KACHE_*` variables in `env`; the names are in [kache's configuration](https://ninja.kunobi.com/docs/kache/getting-started/configuration).
 
-To try local changes, override the input: `devenv -o dev path:<checkout> shell`.
+To try local changes, override the input: `devenv -o dev git+file://<checkout> shell`, with the checkout's absolute path. This and `check` see uncommitted changes, but a new file only once it is committed or added to git.
 
 ## Packages
 
