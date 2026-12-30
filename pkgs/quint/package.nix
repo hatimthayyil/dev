@@ -11,6 +11,8 @@
   fetchzip,
   buildNpmPackage,
   libiconv,
+  # Patches to the CLI, relative to its folder.
+  cliPatches ? [ ],
 }:
 
 let
@@ -43,6 +45,8 @@ let
     npmDepsHash = "sha256-o8zTafJXinbNlJZrFoYaX58CKzV1B7WgfUB6JdNf1eA=";
 
     npmBuildScript = "compile";
+
+    patches = cliPatches;
 
     dontNpmPrune = true;
 
