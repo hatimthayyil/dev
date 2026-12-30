@@ -14,11 +14,15 @@ env:
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
   BASE: ${{ github.event.repository.default_branch }}
   BRANCH: update/daily
+  # 0 leaves `max-jobs` as Nix has it. By default devenv raises it, and builds here when nixbuild.net is down.
+  DEVENV_MAX_JOBS: 0
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Waiting for nixbuild.net counts. The limit is above the longest build, as a build that it cuts off
+    # starts again the next day.
+    timeout-minutes: 300
     permissions:
       contents: write
       pull-requests: write
@@ -26,8 +30,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
+      # GitHub promises a job 14 GB of disk. Nothing here uses these SDKs, and the Nix store needs their room.
+      - name: Make room for the Nix store
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift "$RUNNER_TOOL_CACHE/CodeQL"
       # Nix hides from a build everything that its recipe does not name. It needs this kernel feature
       # for that, which Ubuntu restricts. `sandbox-fallback = false` fails a build that Nix cannot hide.
+      # From the nixbuild.net step on no build runs here: this holds for one that does after all.
       - name: Allow the Nix sandbox
         run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       # cache.thayyil.net holds packages already built elsewhere, so they are fetched, not rebuilt.
@@ -39,6 +47,21 @@ jobs:
             sandbox-fallback = false
             extra-substituters = https://cache.thayyil.net
             extra-trusted-public-keys = cache.thayyil.net:OCyxFK7dzZQPwvpWU0SPSqjH9cpxTfREy/dIJSLRClM=
+      # From here on every build runs on nixbuild.net, and its result is copied back. This sets `max-jobs = 0`,
+      # so that builds fail when nixbuild.net is down.
+      - id: nixbuild
+        uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIXBUILD_TOKEN }}
+          generate_summary_for: job
+          # The URL holds a token that opens the build's page, and this log is public.
+          settings: |
+            log-build-url = false
+      # nixbuild.net refuses a token without giving a reason.
+      - name: Explain a failed setup of nixbuild.net
+        if: failure() && steps.nixbuild.outcome == 'failure'
+        run: |
+          echo "::error title=nixbuild.net::Cannot use nixbuild.net, so nothing was built. Unless the step before names another reason, the token in the secret NIXBUILD_TOKEN has expired or is wrong. README.md says how to make one."
       # From the nixpkgs in flake.lock: the newest nixpkgs may not have devenv in its cache yet.
       - name: Install devenv
         run: nix profile add --inputs-from . nixpkgs#devenv
@@ -46,16 +69,17 @@ jobs:
       - id: update
         name: Update inputs and packages
         run: .github/scripts/update.sh update
+      # A run started by hand builds also when nothing moved.
       - id: build
         name: Build every package and environment
-        if: steps.update.outputs.changed == 'true'
+        if: steps.update.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         run: .github/scripts/update.sh build
       # Opened even when a build failed, so the failure shows in the pull request.
       - name: Open or update the pull request
         if: steps.update.outputs.changed == 'true'
         run: .github/scripts/update.sh pull-request
       - name: Merge when everything built
-        if: steps.build.outputs.failed == 'false'
+        if: steps.update.outputs.changed == 'true' && steps.build.outputs.failed == 'false'
         run: .github/scripts/update.sh merge
       - name: Fail when a build failed
         if: steps.build.outputs.failed == 'true'

@@ -51,6 +51,7 @@ record() {
 build() {
   local name names failed=false
   : >"$state/builds.tsv"
+  df --human-readable /nix
   mapfile -t names < <(jq -r 'keys[]' "$state/packages-after.json")
   for name in "${names[@]}"; do
     record package "$name" nix build ".#packages.$system.$name" --no-link --print-build-logs
@@ -59,6 +60,7 @@ build() {
     name=$(basename "$name")
     record environment "$name" devenv shell -- check "$name"
   done
+  df --human-readable /nix
   if grep --quiet 'failed$' "$state/builds.tsv"; then
     failed=true
   fi
