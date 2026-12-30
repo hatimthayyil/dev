@@ -4,9 +4,11 @@ Layout and usage are in `README.md`.
 
 ## Rules
 - An environment holds what projects repeat: toolchains, build libraries, project CLIs.
+- `flake.lock` holds the only nixpkgs and rust-overlay, for this repository and for every project that imports an environment.
+- Each environment has a `devenv.yaml` whose inputs follow `dev`, names those besides nixpkgs in `dev.inputs`, and imports `envs/nixpkgs.nix`, which refuses a project's own in their place. It imports nothing else: projects list every environment they use.
 - Environments are functions of the project's `pkgs`.
-- Each environment stands alone; projects list every one they use.
-- Templates import environments.
+- A fix that nixpkgs lacks is a package in `pkgs/`, never a nixpkgs of the project's own.
+- Templates import environments. One without an environment sets `nixpkgs` to follow `dev/nixpkgs`.
 - Add each new environment, template or package to `README.md`, and each new template to `flake.nix`.
-- `update` must bring each package in `pkgs/` up to date; add an `update.sh` beside `package.nix` when plain `nix-update <name>` is not enough.
+- `update` must bring the inputs and each package in `pkgs/` up to date; add an `update.sh` beside `package.nix` when plain `nix-update <name>` is not enough.
 - Test a template in a scratch copy: `git init`, then `devenv -o dev path:<checkout> shell`.
