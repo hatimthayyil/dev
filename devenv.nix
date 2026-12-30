@@ -8,10 +8,12 @@
   ];
 
   scripts.update = {
-    description = "Update every package in pkgs/ to its latest release";
+    description = "Update the inputs in flake.lock and devenv.lock, and every package in pkgs/";
     exec = ''
       set -euo pipefail
       cd "$(git rev-parse --show-toplevel)"
+      nix flake update
+      devenv --no-tui update
       for dir in pkgs/*/; do
         name=$(basename "$dir")
         echo "== $name"
