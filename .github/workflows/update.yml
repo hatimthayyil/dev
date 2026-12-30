@@ -49,6 +49,8 @@ jobs:
             extra-trusted-public-keys = cache.thayyil.net:OCyxFK7dzZQPwvpWU0SPSqjH9cpxTfREy/dIJSLRClM=
       # From here on every build runs on nixbuild.net, and its result is copied back. This sets `max-jobs = 0`,
       # so that builds fail when nixbuild.net is down.
+      # The token lasts a year. In `ssh eu.nixbuild.net shell`, this makes another:
+      # tokens create --name dev-github --ttl-seconds 31536000 -p build:read -p build:write -p store:read -p store:write
       - id: nixbuild
         uses: nixbuild/nixbuild-action@v27
         with:
@@ -61,7 +63,7 @@ jobs:
       - name: Explain a failed setup of nixbuild.net
         if: failure() && steps.nixbuild.outcome == 'failure'
         run: |
-          echo "::error title=nixbuild.net::Cannot use nixbuild.net, so nothing was built. Unless the step before names another reason, the token in the secret NIXBUILD_TOKEN has expired or is wrong. README.md says how to make one."
+          echo "::error title=nixbuild.net::Cannot use nixbuild.net, so nothing was built. Unless the step before names another reason, the token in the secret NIXBUILD_TOKEN has expired or is wrong. A comment in .github/workflows/update.yml says how to make another."
       # From the nixpkgs in flake.lock: the newest nixpkgs may not have devenv in its cache yet.
       - name: Install devenv
         run: nix profile add --inputs-from . nixpkgs#devenv

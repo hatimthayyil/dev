@@ -1,5 +1,5 @@
 # Only what kache needs to give correct results and to share them between projects. Its settings stay
-# at their defaults, for a machine or project to change (README.md).
+# at their defaults, for a machine or project to change.
 {
   config,
   lib,
