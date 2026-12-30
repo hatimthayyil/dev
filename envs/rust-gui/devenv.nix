@@ -12,6 +12,8 @@ let
   ];
 in
 {
+  imports = [ ../nixpkgs.nix ];
+
   packages = [ pkgs.pkg-config ] ++ libraries;
 
   env.LD_LIBRARY_PATH = lib.makeLibraryPath libraries;

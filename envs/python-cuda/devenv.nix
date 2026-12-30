@@ -1,5 +1,7 @@
 { config, ... }:
 {
+  imports = [ ../nixpkgs.nix ];
+
   languages.python = {
     enable = true;
     libraries = [

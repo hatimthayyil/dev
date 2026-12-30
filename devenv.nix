@@ -1,6 +1,8 @@
 { pkgs, ... }:
 {
   packages = [
+    # `check` needs a devenv that reads the environments' devenv.yaml: 2.5 or later.
+    pkgs.devenv
     pkgs.git
     pkgs.nix-update
   ];
@@ -23,19 +25,25 @@
   };
 
   scripts.check = {
-    description = "Build every environment in a scratch project";
+    description = "Build every environment, or those named, in a scratch project";
     exec = ''
       set -euo pipefail
       root=$(git rev-parse --show-toplevel)
-      for set in "$root"/envs/*/devenv.nix; do
-        name=$(basename "$(dirname "$set")")
+      cd "$root/envs"
+      [ $# -gt 0 ] || set -- */
+      failed=()
+      for name in "''${@%/}"; do
         project=$(mktemp -d)
-        printf 'inputs:\n  nixpkgs:\n    url: github:cachix/devenv-nixpkgs/rolling\n  dev:\n    url: path:%s\n    flake: false\n  rust-overlay:\n    url: github:oxalica/rust-overlay\n    inputs:\n      nixpkgs:\n        follows: nixpkgs\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
+        printf 'inputs:\n  dev:\n    url: path:%s\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
         echo '{ }' > "$project/devenv.nix"
         echo "== $name"
-        (cd "$project" && devenv --no-tui build shell >/dev/null)
+        (cd "$project" && devenv --no-tui build shell >/dev/null) || failed+=("$name")
         rm -rf "$project"
       done
+      if [ "''${#failed[@]}" -gt 0 ]; then
+        echo "Failed: ''${failed[*]}"
+        exit 1
+      fi
     '';
   };
 
