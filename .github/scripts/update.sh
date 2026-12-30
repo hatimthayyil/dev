@@ -2,6 +2,7 @@
 # Usage: update.sh update
 #        update.sh build
 #        update.sh pull-request
+#        update.sh merge
 # The steps of .github/workflows/update.yml, which share files in RUNNER_TEMP.
 # Reads BASE, BRANCH, GH_REPO and RUN_URL from the environment.
 set -euo pipefail
@@ -119,16 +120,30 @@ pull_request() {
     gh api --silent --method PATCH "repos/$GH_REPO/pulls/$number" -f title="$title" -F body=@"$body"
     echo "Updated pull request #$number."
   else
-    gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body-file "$body"
+    number=$(gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body-file "$body")
+    number=${number##*/}
+    echo "Opened pull request #$number."
   fi
+  echo "$number" >"$state/number"
+}
+
+# Merges what was built. The merge commit holds exactly that tree, and the push is refused when
+# $BASE has moved since the checkout: the pull request then stays open, and the next run retries.
+merge() {
+  local commit
+  commit=$(git commit-tree "$BRANCH^{tree}" -p "$BRANCH^" -p "$BRANCH" \
+    -m "Merge pull request #$(<"$state/number") from ${GH_REPO%%/*}/$BRANCH" \
+    -m "$(git log -1 --format=%s "$BRANCH")")
+  git push origin "$commit:refs/heads/$BASE"
 }
 
 case ${1:-} in
   update) update ;;
   build) build ;;
   pull-request) pull_request ;;
+  merge) merge ;;
   *)
-    echo "usage: update.sh update | build | pull-request" >&2
+    echo "usage: update.sh update | build | pull-request | merge" >&2
     exit 1
     ;;
 esac

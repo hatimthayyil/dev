@@ -48,6 +48,9 @@ jobs:
       - name: Open or update the pull request
         if: steps.update.outputs.changed == 'true'
         run: .github/scripts/update.sh pull-request
+      - name: Merge when everything built
+        if: steps.build.outputs.failed == 'false'
+        run: .github/scripts/update.sh merge
       - name: Fail when a build failed
         if: steps.build.outputs.failed == 'true'
         run: exit 1
