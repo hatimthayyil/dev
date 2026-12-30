@@ -33,9 +33,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-      # GitHub promises a job 14 GB of disk. Nothing here uses these SDKs, and the Nix store needs their room.
-      - name: Make room for the Nix store
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift "$RUNNER_TOOL_CACHE/CodeQL"
       # Nix hides from a build everything that its recipe does not name. It needs this kernel feature
       # for that, which Ubuntu restricts. `sandbox-fallback = false` fails a build that Nix cannot hide.
       # From the nixbuild.net step on no build runs here: this holds for one that does after all.
