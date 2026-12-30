@@ -36,7 +36,7 @@
       failed=()
       for name in "''${@%/}"; do
         project=$(mktemp -d)
-        printf 'inputs:\n  dev:\n    url: path:%s\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
+        printf 'inputs:\n  dev:\n    url: git+file://%s\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
         echo '{ }' > "$project/devenv.nix"
         echo "== $name"
         (cd "$project" && devenv --no-tui build shell >/dev/null) || failed+=("$name")
