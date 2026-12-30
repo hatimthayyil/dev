@@ -1,6 +1,9 @@
 inputs:
+  # This repository's flake, for the nixpkgs in flake.lock.
+  dev:
+    url: path:.
   nixpkgs:
-    url: github:cachix/devenv-nixpkgs/rolling
+    follows: dev/nixpkgs
   git-hooks:
     url: github:cachix/git-hooks.nix
     inputs:
