@@ -1,17 +1,11 @@
 inputs:
-  # This repository's flake, for the nixpkgs in flake.lock. devenv reads `path:.` in place; an absolute
+  # This repository's flake, for the inputs in flake.lock. devenv reads `path:.` in place; an absolute
   # path it copies to the Nix store, with the files git ignores.
   dev:
     url: path:.
   nixpkgs:
     follows: dev/nixpkgs
   git-hooks:
-    url: github:cachix/git-hooks.nix
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
+    follows: dev/git-hooks
   treefmt-nix:
-    url: github:numtide/treefmt-nix
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
+    follows: dev/treefmt-nix

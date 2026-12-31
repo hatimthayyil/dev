@@ -4,12 +4,12 @@ Layout and usage are in `README.md`.
 
 ## Rules
 - An environment holds what projects repeat: toolchains, build libraries, project CLIs.
-- `flake.lock` holds the nixpkgs and rust-overlay for this repository and for every project that imports an environment.
+- `flake.lock` holds the nixpkgs, rust-overlay, git-hooks and treefmt-nix for this repository and for every project that takes them from an environment.
 - `pkgs/quint-veil` builds Lean and Veil with a fixed nixpkgs, recorded in `pkgs/quint-veil/sources.json`, so that the daily nixpkgs update does not compile them again.
-- Each environment has a `devenv.yaml` whose inputs follow `dev`, names those besides nixpkgs in `dev.inputs`, and imports `envs/nixpkgs.nix`, which refuses a project's own in their place. It imports nothing else: projects list every environment they use.
+- Each environment has a `devenv.yaml` whose inputs follow `dev`. One that brings an input besides nixpkgs names it in `dev.inputs` (`envs/inputs.nix`), for `envs/base` to check. It imports no other environment: projects list every environment they use.
 - Environments are functions of the project's `pkgs`.
 - A fix that nixpkgs lacks is a package in `pkgs/`, never a nixpkgs of the project's own.
-- Templates import environments. One without an environment sets `nixpkgs` to follow `dev/nixpkgs`.
+- Templates import `envs/base` first, then the environments they use.
 - Add each new environment, template or package to `README.md`, and each new template to `flake.nix`.
 - `update` must bring the inputs and each package in `pkgs/` up to date; add an `update.sh` beside `package.nix` when plain `nix-update <name>` is not enough.
 - Test a template in a scratch copy: `git init`, then `devenv -o dev git+file://<checkout> shell`.

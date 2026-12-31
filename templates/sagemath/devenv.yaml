@@ -1,10 +1,10 @@
 inputs:
   dev:
     url: github:hatimthayyil/dev
-  nixpkgs:
-    follows: dev/nixpkgs
   nixpkgs-python:
     url: github:cachix/nixpkgs-python
     inputs:
       nixpkgs:
         follows: nixpkgs
+imports:
+  - dev/envs/base

@@ -1,7 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [ ../nixpkgs.nix ];
-
   packages = [
     pkgs.cargo-tauri
     pkgs.gobject-introspection
