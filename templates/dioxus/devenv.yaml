@@ -1,15 +1,6 @@
 inputs:
   dev:
     url: github:hatimthayyil/dev
-  git-hooks:
-    url: github:cachix/git-hooks.nix
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
-  treefmt-nix:
-    url: github:numtide/treefmt-nix
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
 imports:
+  - dev/envs/base
   - dev/envs/rust

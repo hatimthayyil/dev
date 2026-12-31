@@ -2,8 +2,8 @@
 inputs:
   dev:
     url: github:hatimthayyil/dev
-  nixpkgs:
-    follows: dev/nixpkgs
+imports:
+  - dev/envs/base
 
 # If you're using non-OSS software, you can set allowUnfree to true.
 # allowUnfree: true
@@ -11,7 +11,3 @@ inputs:
 # If you're willing to use a package that's vulnerable
 # permittedInsecurePackages:
 #  - "openssl-1.1.1w"
-
-# If you have more than one devenv you can merge them
-#imports:
-# - ./backend
