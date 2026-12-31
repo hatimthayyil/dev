@@ -2,8 +2,10 @@
   "nodes": {
     "dev": {
       "inputs": {
+        "git-hooks": "git-hooks",
         "nixpkgs": "nixpkgs",
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay",
+        "treefmt-nix": "treefmt-nix"
       },
       "locked": {
         "path": ".",
@@ -52,6 +54,7 @@
       "inputs": {
         "flake-compat": "flake-compat",
         "nixpkgs": [
+          "dev",
           "nixpkgs"
         ]
       },
@@ -89,12 +92,18 @@
       "inputs": {
         "dev": "dev",
         "devenv": "devenv",
-        "git-hooks": "git-hooks",
+        "git-hooks": [
+          "dev",
+          "git-hooks"
+        ],
         "nixpkgs": [
           "dev",
           "nixpkgs"
         ],
-        "treefmt-nix": "treefmt-nix"
+        "treefmt-nix": [
+          "dev",
+          "treefmt-nix"
+        ]
       }
     },
     "rust-overlay": {
@@ -121,6 +130,7 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
+          "dev",
           "nixpkgs"
         ]
       },
