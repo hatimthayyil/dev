@@ -1,0 +1,77 @@
+{
+  "nixpkgs": {
+    "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
+    "hash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw="
+  },
+  "toolchain": {
+    "version": "4.35.0",
+    "hash": "sha256-colZekRUMkbJInuMrlAXZ+CVzhf21Ei5X8So3Jcmj20="
+  },
+  "packages": {
+    "proofwidgets": {
+      "url": "https://github.com/leanprover-community/ProofWidgets4",
+      "rev": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
+      "hash": "sha256-gh6xMZ/JmTmg4ARfWRaEY7QbJ//a7YZ1AN0D/AT3dUM="
+    },
+    "aesop": {
+      "url": "https://github.com/leanprover-community/aesop",
+      "rev": "4a174c490d8707121c4a9290800489f105d85e07",
+      "hash": "sha256-ZKoq/n59JAt7TJgb4yVFsiMdIvqTlGuuz/TnU95NMdA="
+    },
+    "batteries": {
+      "url": "https://github.com/leanprover-community/batteries",
+      "rev": "66e469188fe07963e5cf666c7d4433f45b8131c5",
+      "hash": "sha256-NwqmoIl8Ph79liBor3ZaIgJYtA4tXZI0KWMLsd433UE="
+    },
+    "lentil": {
+      "url": "https://github.com/verse-lab/Lentil",
+      "rev": "1ddf1fc16138371cae6687db2698770533c4058a",
+      "hash": "sha256-tm1PiZZcdoyR52YEUPblryHz/2h5uKETmVxYfSewBeU="
+    },
+    "Lasso": {
+      "url": "https://github.com/verse-lab/Lasso",
+      "rev": "342cf40c1934ada5a6eec3a0163a8a16fe0ac7d6",
+      "hash": "sha256-QIBV1NVR2j3RVfsHWSU38Qgs+4QRfjZ1/XnGYpACdE4="
+    },
+    "VerifiedHAMT": {
+      "url": "https://github.com/verse-lab/VerifiedHAMT",
+      "rev": "244601f8deb02c0d6d8f855bebc4bbe368ad0c98",
+      "hash": "sha256-s8Jwik4oAEaDLkIao4KEdKP/YC5pBdWG4Pc9o0oZ70E="
+    },
+    "Loom": {
+      "url": "https://github.com/verse-lab/loom",
+      "rev": "f0ea9100bec2e48afad7193053d6a89db3d57335",
+      "hash": "sha256-74zdjPgAbGN7jy/NqI93PH/cHgmr7PdCENaPghvVYBo="
+    },
+    "smt": {
+      "url": "https://github.com/verse-lab/lean-smt",
+      "rev": "293dab6cf91febf02d952a37b8268ea9953bb07c",
+      "hash": "sha256-gA7AriELeBCBFJ0e1p4efizBBtYaPFSu1re88MHbgCo="
+    },
+    "Qq": {
+      "url": "https://github.com/leanprover-community/quote4",
+      "rev": "dce0ad79c486cb1fb504af04f953c3466b0c6db8",
+      "hash": "sha256-mcSBP2pqVRdoPc2fVN45xxw7e13L5tuRf+v0j01Co8I="
+    },
+    "cvc5": {
+      "url": "https://github.com/abdoo8080/lean-cvc5",
+      "rev": "d19a134c237ec7f0cb86c2027062eedeb577a9a9",
+      "hash": "sha256-iFiU2BOVIY3O+jBiRz+UOecxIo47wbU1Sxf9UOBtes0="
+    },
+    "auto": {
+      "url": "https://github.com/leanprover-community/lean-auto",
+      "rev": "30f46ddb9a68d6878f5a1337eb2565ba4e70126b",
+      "hash": "sha256-EgC4P3jtxy2F+0yW6Kwn3ail7PcQgjpKPSq8TsTDgdA="
+    },
+    "veil": {
+      "url": "https://github.com/verse-lab/veil",
+      "rev": "57447722e7f25f06c75cff8735d10d41697afc14",
+      "hash": "sha256-quBPWeyMDqDTzAYw5/TX2sAd78+8nON2ktC94PHSLn0="
+    }
+  },
+  "cvc5": {
+    "url": "https://github.com/abdoo8080/cvc5/releases/download/cvc5-1.3.2/cvc5-Linux-x86_64-static.zip",
+    "hash": "sha256-xYIUt5fB8naSDgnYc5d+zW5+ySmwigwe/l2wvR5o/bI="
+  },
+  "widgetNpmDepsHash": "sha256-wxNSFUr1xOJ9V2ZHo2E4eMF+GnbS4swOs/IqpA1KCbo="
+}
