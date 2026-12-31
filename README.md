@@ -11,14 +11,16 @@ inputs:
   dev:
     url: github:hatimthayyil/dev
 imports:
+  - dev/envs/base
   - dev/envs/rust
   - dev/envs/rust-gui
 ```
 
-The environments bring nixpkgs and Rust with them, so the project has no `nixpkgs` input of its own. `devenv update dev` updates everything together.
+The environments bring nixpkgs and Rust with them, so the project needs no `nixpkgs` input of its own. `devenv update dev` updates everything together.
 
 | Environment | Provides |
 |---|---|
+| `envs/base` | The inputs for git hooks and treefmt. With it, a project is on this repository's versions: its shell stops if it also names its own nixpkgs or one of these inputs |
 | `envs/rust` | Stable Rust, with cargo tools for testing, coverage and releases |
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries |
 | `envs/tauri` | cargo-tauri and the libraries it builds with |
