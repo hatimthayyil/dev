@@ -3,7 +3,7 @@ let
   cargo-crap = pkgs.callPackage ../../pkgs/cargo-crap/package.nix { };
 in
 {
-  imports = [ ../nixpkgs.nix ];
+  imports = [ ../inputs.nix ];
 
   dev.inputs = [ "rust-overlay" ];
 

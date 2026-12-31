@@ -7,8 +7,6 @@
   ...
 }:
 {
-  imports = [ ../nixpkgs.nix ];
-
   packages = [ pkgs.kache ];
 
   env = {
