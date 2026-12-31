@@ -2,9 +2,11 @@
 # Usage: update.sh update
 #        update.sh build
 #        update.sh pull-request
+#        update.sh upload
 #        update.sh merge
 # The steps of .github/workflows/update.yml, which share files in RUNNER_TEMP.
-# Reads BASE, BRANCH, GH_REPO and RUN_URL from the environment.
+# Reads BASE, BRANCH, GH_REPO and RUN_URL from the environment; upload reads NIKS3, NIKS3_SERVER_URL and
+# NIKS3_TOKEN_SCRIPT.
 set -euo pipefail
 
 state=$RUNNER_TEMP
@@ -37,12 +39,12 @@ update() {
   echo "changed=$changed" >>"$GITHUB_OUTPUT"
 }
 
-# Runs a build, and records its result for the pull request.
+# Runs a build that prints its store paths. Records its result for the pull request, the paths for the upload.
 record() {
   local kind=$1 name=$2 result=built
   shift 2
   echo "::group::Build $kind $name"
-  "$@" || result=failed
+  "$@" | grep --only-matching '/nix/store/[^"]*' | tee --append "$state/paths.txt" || result=failed
   echo "::endgroup::"
   echo "$kind $name: $result"
   printf '%s\t%s\t%s\n' "$kind" "$name" "$result" >>"$state/builds.tsv"
@@ -51,10 +53,11 @@ record() {
 build() {
   local name names failed=false
   : >"$state/builds.tsv"
+  : >"$state/paths.txt"
   df --human-readable /nix
   mapfile -t names < <(jq -r 'keys[]' "$state/packages-after.json")
   for name in "${names[@]}"; do
-    record package "$name" nix build ".#packages.$system.$name" --no-link --print-build-logs
+    record package "$name" nix build ".#packages.$system.$name^*" --no-link --print-out-paths --print-build-logs
   done
   for name in envs/*/; do
     name=$(basename "$name")
@@ -129,6 +132,13 @@ pull_request() {
   echo "$number" >"$state/number"
 }
 
+# Uploads what was built, with all that it needs at run time. niks3 leaves out what the cache has.
+upload() {
+  local paths
+  mapfile -t paths < <(sort --unique "$state/paths.txt")
+  "$NIKS3" push --auth-token-script "$NIKS3_TOKEN_SCRIPT" "${paths[@]}"
+}
+
 # Merges what was built. The merge commit holds exactly that tree, and the push is refused when
 # $BASE has moved since the checkout: the pull request then stays open, and the next run retries.
 merge() {
@@ -143,9 +153,10 @@ case ${1:-} in
   update) update ;;
   build) build ;;
   pull-request) pull_request ;;
+  upload) upload ;;
   merge) merge ;;
   *)
-    echo "usage: update.sh update | build | pull-request | merge" >&2
+    echo "usage: update.sh update | build | pull-request | upload | merge" >&2
     exit 1
     ;;
 esac

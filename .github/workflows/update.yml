@@ -16,6 +16,7 @@ env:
   BRANCH: update/daily
   # 0 leaves `max-jobs` as Nix has it. By default devenv raises it, and builds here when nixbuild.net is down.
   DEVENV_MAX_JOBS: 0
+  NIKS3_SERVER_URL: https://niks3.thayyil.workers.dev
 
 jobs:
   update:
@@ -26,13 +27,12 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # cache.thayyil.net knows this workflow by GitHub's token for it, so the upload needs no secret.
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-      # GitHub promises a job 14 GB of disk. Nothing here uses these SDKs, and the Nix store needs their room.
-      - name: Make room for the Nix store
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift "$RUNNER_TOOL_CACHE/CodeQL"
       # Nix hides from a build everything that its recipe does not name. It needs this kernel feature
       # for that, which Ubuntu restricts. `sandbox-fallback = false` fails a build that Nix cannot hide.
       # From the nixbuild.net step on no build runs here: this holds for one that does after all.
@@ -64,6 +64,13 @@ jobs:
         if: failure() && steps.nixbuild.outcome == 'failure'
         run: |
           echo "::error title=nixbuild.net::Cannot use nixbuild.net, so nothing was built. Unless the step before names another reason, the token in the secret NIXBUILD_TOKEN has expired or is wrong. A comment in .github/workflows/update.yml says how to make another."
+      # Brings niks3 and its access to cache.thayyil.net. By itself it would leave out what was fetched instead
+      # of built, and hide a failed upload, so a later step uploads.
+      - id: niks3
+        uses: Mic92/niks3-action@v1
+        with:
+          server-url: ${{ env.NIKS3_SERVER_URL }}
+          skip-push: true
       # From the nixpkgs in flake.lock: the newest nixpkgs may not have devenv in its cache yet.
       - name: Install devenv
         run: nix profile add --inputs-from . nixpkgs#devenv
@@ -80,7 +87,14 @@ jobs:
       - name: Open or update the pull request
         if: steps.update.outputs.changed == 'true'
         run: .github/scripts/update.sh pull-request
-      - name: Merge when everything built
+      # Before the merge, so that what is merged is in the cache.
+      - name: Upload to cache.thayyil.net when everything built
+        if: steps.build.outputs.failed == 'false'
+        env:
+          NIKS3: ${{ steps.niks3.outputs.binary-dir }}/niks3
+          NIKS3_TOKEN_SCRIPT: ${{ steps.niks3.outputs.auth-token-script }}
+        run: .github/scripts/update.sh upload
+      - name: Merge when everything built and is uploaded
         if: steps.update.outputs.changed == 'true' && steps.build.outputs.failed == 'false'
         run: .github/scripts/update.sh merge
       - name: Fail when a build failed
