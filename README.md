@@ -24,7 +24,8 @@ The environments bring nixpkgs and Rust with them, so the project needs no `nixp
 | `envs/rust` | Stable Rust, with cargo tools for testing, coverage, unused dependencies and releases. treefmt and the git hooks use the same toolchain |
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries |
 | `envs/tauri` | cargo-tauri and the libraries it builds with |
-| `envs/python-cuda` | Python with uv and the NVIDIA driver libraries |
+| `envs/python` | Python with uv, and zlib for the wheels that need it |
+| `envs/python-cuda` | The NVIDIA driver libraries, for `envs/python` |
 | `envs/quint` | [Quint](https://quint-lang.org) with Apalache and TLC, and with [Veil](https://veil.dev) on x86_64 Linux |
 | `envs/bend` | [Bend](https://bend-lang.com) 2, ready for `bend --verdict` on x86_64 Linux |
 | `envs/kache` | [kache](https://github.com/kunobi-ninja/kache), a cache of compiled Rust crates that projects share |
