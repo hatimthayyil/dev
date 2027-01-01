@@ -59,17 +59,10 @@
     '';
   };
 
-  treefmt = {
-    enable = true;
-    config.programs = {
-      nixfmt.enable = true;
-      deadnix.enable = true;
-      statix.enable = true;
-    };
+  treefmt.config.programs = {
+    deadnix.enable = true;
+    statix.enable = true;
   };
 
-  git-hooks.hooks = {
-    treefmt.enable = true;
-    shellcheck.enable = true;
-  };
+  git-hooks.hooks.shellcheck.enable = true;
 }
