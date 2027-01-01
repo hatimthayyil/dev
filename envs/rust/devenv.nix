@@ -1,6 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cargo-crap = pkgs.callPackage ../../pkgs/cargo-crap/package.nix { };
+  toolchain = config.languages.rust.toolchainPackage;
 in
 {
   imports = [ ../inputs.nix ];
@@ -12,6 +18,9 @@ in
     channel = lib.mkDefault "stable";
     components = lib.mkOptionDefault [ "llvm-tools-preview" ];
   };
+
+  # devenv gives the rustfmt and clippy hooks the project's toolchain, but not treefmt.
+  treefmt.config.programs.rustfmt.package = lib.mkDefault toolchain;
 
   packages = [
     pkgs.bacon
