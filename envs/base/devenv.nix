@@ -1,5 +1,5 @@
 # With this, a project takes its inputs from flake.lock: its shell stops when it names its own in place of one.
-# It also installs and runs the git hooks that a project defines.
+# It also formats the files of each commit, and installs and runs the git hooks that a project defines.
 {
   config,
   inputs,
@@ -14,6 +14,7 @@ in
 {
   imports = [
     ../inputs.nix
+    ./format.nix
     ./git-hooks.nix
   ];
 
