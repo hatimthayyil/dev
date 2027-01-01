@@ -20,11 +20,11 @@ The environments bring nixpkgs and Rust with them, so the project needs no `nixp
 
 | Environment | Provides |
 |---|---|
-| `envs/base` | The inputs for git hooks and treefmt. The hooks run for `git commit` and for `but commit` of [GitButler](https://gitbutler.com), and leave uncommitted changes in place. `check-branch` runs them on a whole branch. With it, a project is on this repository's versions: its shell stops if it also names its own nixpkgs or one of these inputs |
-| `envs/rust` | Stable Rust, with cargo tools for testing, coverage, unused dependencies and releases. treefmt and the git hooks use the same toolchain |
+| `envs/base` | Git hooks and [treefmt](https://treefmt.com), with their inputs. Files are formatted when they are committed: Nix files with nixfmt, others with the formatters that the language environments and the project turn on. A project can turn each one off. The hooks run for `git commit` and for `but commit` of [GitButler](https://gitbutler.com), and leave uncommitted changes in place. `check-branch` runs them on a whole branch. With it, a project is on this repository's versions: its shell stops if it also names its own nixpkgs or one of these inputs |
+| `envs/rust` | Stable Rust, with cargo tools for testing, coverage, unused dependencies and releases. With `envs/base`, rustfmt formats the Rust files of each commit. treefmt and the git hooks use the same toolchain |
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries |
 | `envs/tauri` | cargo-tauri and the libraries it builds with |
-| `envs/python` | Python with uv, and zlib for the wheels that need it |
+| `envs/python` | Python with uv, and zlib for the wheels that need it. With `envs/base`, [ruff](https://docs.astral.sh/ruff) formats the Python files of each commit |
 | `envs/python-cuda` | The NVIDIA driver libraries, for `envs/python` |
 | `envs/quint` | [Quint](https://quint-lang.org) with Apalache and TLC, and with [Veil](https://veil.dev) on x86_64 Linux |
 | `envs/bend` | [Bend](https://bend-lang.com) 2, ready for `bend --verdict` on x86_64 Linux |
