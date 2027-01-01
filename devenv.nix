@@ -27,9 +27,16 @@
   };
 
   scripts.check = {
-    description = "Build every environment, or those named, in a scratch project";
+    description = "Build every environment, or those named, in a scratch project, and try the git hooks of base";
     exec = ''
       set -euo pipefail
+      # `but commit` runs this file in the hooks folder.
+      hooks_work() {
+        echo '{ git-hooks.hooks.test = { enable = true; entry = "false"; files = "bad"; }; }' > devenv.nix
+        git init --quiet && devenv --no-tui shell -- true &&
+          touch good && git add good && .git/hooks/pre-commit &&
+          touch bad && git add bad && ! .git/hooks/pre-commit
+      }
       root=$(git rev-parse --show-toplevel)
       cd "$root/envs"
       [ $# -gt 0 ] || set -- */
@@ -39,7 +46,10 @@
         printf 'inputs:\n  dev:\n    url: git+file://%s\nimports:\n  - dev/envs/%s\n' "$root" "$name" > "$project/devenv.yaml"
         echo '{ }' > "$project/devenv.nix"
         echo "== $name"
-        (cd "$project" && devenv --no-tui build shell) || failed+=("$name")
+        (
+          cd "$project" &&
+            devenv --no-tui build shell && { [ "$name" != base ] || hooks_work >&2; }
+        ) || failed+=("$name")
         rm -rf "$project"
       done
       if [ "''${#failed[@]}" -gt 0 ]; then
