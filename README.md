@@ -28,6 +28,7 @@ The environments bring nixpkgs and Rust with them, so the project needs no `nixp
 | `envs/python-cuda` | The NVIDIA driver libraries, for `envs/python` |
 | `envs/quint` | [Quint](https://quint-lang.org) with Apalache and TLC, and with [Veil](https://veil.dev) on x86_64 Linux |
 | `envs/bend` | [Bend](https://bend-lang.com) 2, ready for `bend --verdict` on x86_64 Linux |
+| `envs/bend-cuda` | CUDA 12 for `envs/bend`, so that `!` calls run on an NVIDIA card on Linux. CUDA is unfree, and the environment permits the packages it uses |
 | `envs/kache` | [kache](https://github.com/kunobi-ninja/kache), a cache of compiled Rust crates that projects share |
 
 ## Packages

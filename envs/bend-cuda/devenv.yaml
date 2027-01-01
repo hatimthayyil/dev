@@ -1,0 +1,11 @@
+inputs:
+  nixpkgs:
+    follows: dev/nixpkgs
+
+nixpkgs:
+  permitted_unfree_packages:
+    - cuda_cccl
+    - cuda_compat
+    - cuda_cudart
+    - cuda_nvcc
+    - cuda_nvrtc
