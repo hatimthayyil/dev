@@ -1,5 +1,5 @@
 # With this, a project takes its inputs from flake.lock: its shell stops when it names its own in place of one.
-# This holds no settings.
+# It also installs and runs the git hooks that a project defines.
 {
   config,
   inputs,
@@ -12,7 +12,10 @@ let
   others = lib.concatMapStringsSep " and " (name: "`${name}`") (lib.filter isOther config.dev.inputs);
 in
 {
-  imports = [ ../inputs.nix ];
+  imports = [
+    ../inputs.nix
+    ./git-hooks.nix
+  ];
 
   dev.inputs = [
     "nixpkgs"
