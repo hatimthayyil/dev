@@ -8,3 +8,4 @@ inputs:
         follows: nixpkgs
 imports:
   - dev/envs/base
+  - dev/envs/python

@@ -1,11 +1,3 @@
-{ config, ... }:
 {
-  languages.python = {
-    enable = true;
-    libraries = [
-      "${config.devenv.dotfile}/profile"
-      "/run/opengl-driver"
-    ];
-    uv.enable = true;
-  };
+  languages.python.libraries = [ "/run/opengl-driver" ];
 }

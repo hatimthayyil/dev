@@ -3,20 +3,6 @@
 # See full reference at https://devenv.sh/reference/options/
 
 {
-  pkgs,
-  ...
-}:
-
-{
-  packages = with pkgs; [
-    zlib
-  ];
-
-  languages.python = {
-    enable = true;
-    uv.enable = true;
-  };
-
   # https://devenv.sh/basics/
   enterShell = ''
     python --version
