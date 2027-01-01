@@ -19,8 +19,11 @@ in
     components = lib.mkOptionDefault [ "llvm-tools-preview" ];
   };
 
-  # devenv gives the rustfmt and clippy hooks the project's toolchain, but not treefmt.
-  treefmt.config.programs.rustfmt.package = lib.mkDefault toolchain;
+  treefmt.config.programs.rustfmt = {
+    enable = lib.mkDefault true;
+    # devenv gives the rustfmt and clippy hooks the project's toolchain, but not treefmt.
+    package = lib.mkDefault toolchain;
+  };
 
   packages = [
     pkgs.bacon

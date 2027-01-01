@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   languages.python = {
     enable = true;
@@ -12,4 +17,6 @@
       pkgs.zlib
     ];
   };
+
+  treefmt.config.programs.ruff-format.enable = lib.mkDefault true;
 }

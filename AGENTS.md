@@ -3,7 +3,7 @@
 Layout and usage are in `README.md`.
 
 ## Rules
-- An environment holds what projects repeat: toolchains, build libraries, project CLIs.
+- An environment holds what projects repeat: toolchains, build libraries, project CLIs, formatters.
 - `flake.lock` holds the nixpkgs, bend, rust-overlay, git-hooks and treefmt-nix for this repository and for every project that takes them from an environment.
 - `pkgs/quint-veil` builds Lean and Veil with a fixed nixpkgs, recorded in `pkgs/quint-veil/sources.json`, so that the daily nixpkgs update does not compile them again.
 - Each environment has a `devenv.yaml` whose inputs follow `dev`. One that brings an input besides nixpkgs names it in `dev.inputs` (`envs/inputs.nix`), for `envs/base` to check. It imports no other environment: projects list every environment they use.
