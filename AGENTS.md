@@ -10,6 +10,7 @@ Layout and usage are in `README.md`.
 - Environments are functions of the project's `pkgs` and of the inputs they bring.
 - A fix that nixpkgs lacks is a package in `pkgs/`, never a nixpkgs of the project's own.
 - Templates import `envs/base` first, then the environments they use.
+- `envs/base` installs and runs the git hooks itself, in place of devenv's `devenv:git-hooks:install` task. When devenv's version moves, compare it with devenv's `src/modules/integrations/git-hooks.nix`.
 - Add each new environment, template or package to `README.md`, and each new template to `flake.nix`.
 - `update` must bring the inputs and each package in `pkgs/` up to date; add an `update.sh` beside `package.nix` when plain `nix-update <name>` is not enough.
 - Test a template in a scratch copy: `git init`, then `devenv -o dev git+file://<checkout> shell`.
