@@ -20,7 +20,7 @@ The environments bring nixpkgs and Rust with them, so the project needs no `nixp
 
 | Environment | Provides |
 |---|---|
-| `envs/base` | The inputs for git hooks and treefmt. With it, a project is on this repository's versions: its shell stops if it also names its own nixpkgs or one of these inputs |
+| `envs/base` | The inputs for git hooks and treefmt. The hooks run for `git commit` and for `but commit` of [GitButler](https://gitbutler.com), and leave uncommitted changes in place. `check-branch` runs them on a whole branch. With it, a project is on this repository's versions: its shell stops if it also names its own nixpkgs or one of these inputs |
 | `envs/rust` | Stable Rust, with cargo tools for testing, coverage, unused dependencies and releases. treefmt and the git hooks use the same toolchain |
 | `envs/rust-gui` | Wayland, X11, Vulkan and OpenGL libraries |
 | `envs/tauri` | cargo-tauri and the libraries it builds with |
