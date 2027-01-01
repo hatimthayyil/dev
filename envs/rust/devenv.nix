@@ -26,6 +26,7 @@ in
     pkgs.bacon
     cargo-crap
     pkgs.cargo-llvm-cov
+    pkgs.cargo-machete
     pkgs.cargo-mutants
     pkgs.cargo-nextest
     pkgs.cargo-workspaces
