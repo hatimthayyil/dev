@@ -25,10 +25,14 @@
     NIX_OUTPATH_USED_AS_RANDOM_SEED = "devenvrust";
   };
 
-  # Nix passes header and library folders to the C compiler and the linker in these variables. kache
-  # does not key on the first, and on the second only when rustc links: without them, C code, and
-  # build scripts that run the C compiler, would return results from other headers or libraries.
+  # CC need not name the stdenv's compiler: devenv's Rust sets it to clang. NIX_CC is the store path
+  # of the one it names.
+  #
+  # Nix passes header and library folders to the C compiler and the linker in the other two
+  # variables. kache does not key on NIX_CFLAGS_COMPILE, and on NIX_LDFLAGS only when rustc links:
+  # without them, C code, and build scripts that run the C compiler, would return results from other
+  # headers or libraries.
   enterShell = ''
-    export KACHE_KEY_SALT="${config.env.KACHE_KEY_SALT} $NIX_CFLAGS_COMPILE $NIX_LDFLAGS"
+    export KACHE_KEY_SALT="${config.env.KACHE_KEY_SALT} $NIX_CC $NIX_CFLAGS_COMPILE $NIX_LDFLAGS"
   '';
 }
