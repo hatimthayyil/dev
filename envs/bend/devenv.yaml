@@ -1,0 +1,5 @@
+inputs:
+  nixpkgs:
+    follows: dev/nixpkgs
+  bend:
+    follows: dev/bend

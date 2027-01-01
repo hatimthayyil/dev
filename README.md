@@ -26,6 +26,7 @@ The environments bring nixpkgs and Rust with them, so the project needs no `nixp
 | `envs/tauri` | cargo-tauri and the libraries it builds with |
 | `envs/python-cuda` | Python with uv and the NVIDIA driver libraries |
 | `envs/quint` | [Quint](https://quint-lang.org) with Apalache and TLC, and with [Veil](https://veil.dev) on x86_64 Linux |
+| `envs/bend` | [Bend](https://bend-lang.com) 2, ready for `bend --verdict` on x86_64 Linux |
 | `envs/kache` | [kache](https://github.com/kunobi-ninja/kache), a cache of compiled Rust crates that projects share |
 
 ## Packages
@@ -36,6 +37,7 @@ nix build github:hatimthayyil/dev#<package>
 
 | Package | Contents |
 |---|---|
+| `bend` | Bend 2. On x86_64 Linux it comes with the proof kernel that `bend --verdict` runs |
 | `cargo-crap` | Finds complex Rust functions with little test coverage |
 | `quint` | Quint with Apalache and TLC, newer than in nixpkgs |
 | `quint-veil` | `quint` with Lean and Veil, for `quint verify --backend veil` (x86_64-linux) |

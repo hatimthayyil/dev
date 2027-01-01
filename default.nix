@@ -13,8 +13,9 @@ let
     config = { };
     overlays = [ ];
   };
+  inherit (builtins.getFlake "git+file://${toString ./.}") inputs;
 in
 pkgs.lib.packagesFromDirectoryRecursive {
-  inherit (pkgs) callPackage;
+  callPackage = pkgs.newScope { bendRelease = inputs.bend.packages.${system}.default; };
   directory = ./pkgs;
 }

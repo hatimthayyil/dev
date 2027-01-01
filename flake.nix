@@ -4,6 +4,10 @@
   # The versions that projects, the environments and this repository's own shell all use.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    bend = {
+      url = "github:bendlang/bend";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,7 +23,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }:
+    { bend, nixpkgs, ... }:
     let
       inherit (nixpkgs) lib;
     in
@@ -27,7 +31,9 @@
       packages = lib.genAttrs lib.systems.flakeExposed (
         system:
         lib.packagesFromDirectoryRecursive {
-          inherit (nixpkgs.legacyPackages.${system}) callPackage;
+          callPackage = nixpkgs.legacyPackages.${system}.newScope {
+            bendRelease = bend.packages.${system}.default;
+          };
           directory = ./pkgs;
         }
       );
