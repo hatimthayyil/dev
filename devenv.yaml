@@ -3,9 +3,6 @@ inputs:
   # path it copies to the Nix store, with the files git ignores.
   dev:
     url: path:.
-  nixpkgs:
-    follows: dev/nixpkgs
-  git-hooks:
-    follows: dev/git-hooks
-  treefmt-nix:
-    follows: dev/treefmt-nix
+imports:
+  # Not `dev/envs/base`, for which devenv makes the path above absolute.
+  - ./envs/base
