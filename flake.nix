@@ -51,6 +51,10 @@
           path = ./templates/python;
           description = "Python with uv";
         };
+        pytorch = {
+          path = ./templates/pytorch;
+          description = "PyTorch on an NVIDIA GPU, with uv";
+        };
         sagemath = {
           path = ./templates/sagemath;
           description = "SageMath with uv and marimo";
