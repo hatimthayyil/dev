@@ -55,4 +55,5 @@ nix flake init -t github:hatimthayyil/dev#<template>
 | `dioxus` | Dioxus web app |
 | `js-npm` | JavaScript with npm |
 | `python` | Python with uv |
+| `pytorch` | PyTorch on an NVIDIA GPU, with uv |
 | `sagemath` | SageMath with uv and marimo |
