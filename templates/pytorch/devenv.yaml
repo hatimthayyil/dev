@@ -1,0 +1,7 @@
+inputs:
+  dev:
+    url: github:hatimthayyil/dev
+imports:
+  - dev/envs/base
+  - dev/envs/python
+  - dev/envs/python-cuda

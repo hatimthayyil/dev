@@ -1,0 +1,20 @@
+[project]
+name = "pytorch-project"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.6",
+    "torch>=2.14",
+]
+
+# For NVIDIA cards older than Turing: PyTorch's CUDA 12.6 build, the last that runs on them.
+# On a newer card, remove the two tables below to get the current PyTorch.
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+# torchvision needs the same line if you add it.
